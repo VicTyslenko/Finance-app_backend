@@ -3,13 +3,18 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
+class CreateUser(BaseModel):
+    """What the client sends to sign up."""
+
+    name: str = Field(min_length=2, max_length=255)
+    email: str = Field(max_length=255)
+    password: str = Field(min_length=8)
 
 class User(BaseModel):
     user_id: int
     email: str
     full_name: str
     created_at: datetime
-    avatar_url:str | None = None
     balance: float
 
 class Counterparty(BaseModel):
