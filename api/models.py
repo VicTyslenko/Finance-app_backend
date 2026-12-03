@@ -10,12 +10,25 @@ class CreateUser(BaseModel):
     email: str = Field(max_length=255)
     password: str = Field(min_length=8)
 
+class LoginRequest(BaseModel):
+    """What the client sends to log in."""
+
+    email: str
+    password: str
+
 class User(BaseModel):
     user_id: int
     email: str
     full_name: str
     created_at: datetime
     balance: float
+
+class AuthResponse(BaseModel):
+    """Returned by signup and login: the token plus who it belongs to."""
+
+    access_token: str
+    token_type: str = "bearer"
+    user: User
 
 class Counterparty(BaseModel):
    counterparty_id:int

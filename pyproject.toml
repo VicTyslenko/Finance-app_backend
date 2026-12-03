@@ -9,6 +9,7 @@ dependencies = [
     "pydantic>=2.5.3",
     "python-dotenv>=1.0.0",
     "pwdlib[argon2]>=0.4.2",
+    "pyjwt>=2.15.1",
 ]
 
 [tool.uv]

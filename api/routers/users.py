@@ -1,19 +1,17 @@
 from fastapi import APIRouter, HTTPException
 from psycopg import errors
 from psycopg.rows import dict_row
-from pwdlib import PasswordHash
 
+from api.auth import create_access_token, password_hash
 from api.database import pool
-from api.models import CreateUser, User
+from api.models import AuthResponse, CreateUser, User
 
 router = APIRouter(prefix="/users", tags=["users"])
 
-password_hash = PasswordHash.recommended()  # Argon2, created once at import
 
-
-@router.post("", response_model=User, status_code=201)
+@router.post("", response_model=AuthResponse, status_code=201)
 async def create_user(body: CreateUser):
-    """Sign up: store the user with a hashed password."""
+    """Sign up: store the user with a hashed password, log them straight in."""
     hashed = password_hash.hash(body.password)
 
     async with pool.connection() as conn:
@@ -30,7 +28,8 @@ async def create_user(body: CreateUser):
             except errors.UniqueViolation:
                 raise HTTPException(409, "An account with this email already exists")
 
-            return await cur.fetchone()
+            user = await cur.fetchone()
+            return {"access_token": create_access_token(user["user_id"]), "user": user}
 
 
 @router.get("/", response_model=list[User])
