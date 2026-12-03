@@ -1,8 +1,8 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from psycopg import errors
 from psycopg.rows import dict_row
 
-from api.auth import create_access_token, password_hash
+from api.auth import create_access_token, password_hash, get_current_user
 from api.database import pool
 from api.models import AuthResponse, CreateUser, User
 
@@ -32,7 +32,7 @@ async def create_user(body: CreateUser):
             return {"access_token": create_access_token(user["user_id"]), "user": user}
 
 
-@router.get("/", response_model=list[User])
+@router.get("", response_model=list[User])
 async def list_users():
     """Every user, alphabetically."""
     async with pool.connection() as conn:
@@ -46,7 +46,7 @@ async def list_users():
 
 
 @router.get("/{user_id}", response_model=User)
-async def get_user(user_id: int):
+async def get_user(user_id: int = Depends(get_current_user)):
     """One user by id."""
     async with pool.connection() as conn:
         async with conn.cursor(row_factory=dict_row) as cur:
