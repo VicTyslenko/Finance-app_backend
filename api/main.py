@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.database import pool
-from api.routers import counterparties, transactions, users, budgets, pots, recurring_bills
+from api.routers import auth, counterparties, transactions, users, budgets, pots, recurring_bills
 
 
 @asynccontextmanager
@@ -24,6 +24,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(counterparties.router)
 app.include_router(transactions.router)
