@@ -2,6 +2,9 @@ from fastapi import APIRouter, HTTPException, Query
 from psycopg import errors
 from psycopg.rows import dict_row
 
+from fastapi import Depends
+from api.auth import get_current_user
+
 from api.database import pool
 from api.models import Pot, PotCreate, PotMove
 
@@ -12,7 +15,7 @@ POT_COLUMNS = "pot_id, name, target, total, theme, created_at"
 
 @router.get("", response_model=list[Pot])
 async def pots_list(
-    user_id: int = Query(..., description="Whose pots; becomes the JWT subject once auth lands"),
+   user_id: int = Depends(get_current_user)
 ):
     """List a user's pots."""
     async with pool.connection() as conn:
@@ -32,7 +35,7 @@ async def pots_list(
 @router.post("", response_model=Pot, status_code=201)
 async def create_pot(
     body: PotCreate,
-    user_id: int = Query(..., description="Whose pot; becomes the JWT subject once auth lands"),
+    user_id: int = Depends(get_current_user)
 ):
     """Create an empty pot for a user. Names are unique per user."""
     async with pool.connection() as conn:
@@ -58,7 +61,7 @@ async def create_pot(
 async def update_pot(
     pot_id: int,
     body: PotCreate,
-    user_id: int = Query(..., description="Whose pot; becomes the JWT subject once auth lands"),
+    user_id: int = Depends(get_current_user)
 ):
     """Replace a pot's name, target and theme. The total only moves via deposit/withdraw."""
     async with pool.connection() as conn:
@@ -85,7 +88,7 @@ async def update_pot(
 @router.delete("/{pot_id}", status_code=204)
 async def delete_pot(
     pot_id: int,
-    user_id: int = Query(..., description="Whose pot; becomes the JWT subject once auth lands"),
+    user_id: int = Depends(get_current_user)
 ):
     """Delete a pot and return its money to the user's balance."""
     async with pool.connection() as conn:
@@ -113,7 +116,7 @@ async def delete_pot(
 async def deposit(
     pot_id: int,
     body: PotMove,
-    user_id: int = Query(..., description="Whose pot; becomes the JWT subject once auth lands"),
+   user_id: int = Depends(get_current_user)
 ):
     """Move money from the user's balance into a pot."""
     async with pool.connection() as conn:
@@ -149,7 +152,7 @@ async def deposit(
 async def withdraw(
     pot_id: int,
     body: PotMove,
-    user_id: int = Query(..., description="Whose pot; becomes the JWT subject once auth lands"),
+    user_id: int = Depends(get_current_user)
 ):
     """Move money from a pot back to the user's balance."""
     async with pool.connection() as conn:

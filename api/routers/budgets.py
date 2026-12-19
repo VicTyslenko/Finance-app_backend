@@ -1,15 +1,15 @@
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
 from psycopg import errors
 from psycopg.rows import dict_row
 
+from api.auth import get_current_user
 from api.database import pool
 from api.models import Budget, BudgetCreate
 
 router = APIRouter(prefix="/budgets", tags=["budgets"])
 
-@router.get("/{user_id}", response_model=list[Budget])
-async def budgets_list(user_id: int
-):
+@router.get("", response_model=list[Budget])
+async def budgets_list(user_id: int = Depends(get_current_user)):
     """List of budgets per user."""
     async with pool.connection() as conn:
         async with conn.cursor(row_factory=dict_row) as cur:
@@ -30,7 +30,7 @@ async def budgets_list(user_id: int
 @router.post("", response_model=Budget, status_code=201)
 async def create_budget(
     body: BudgetCreate,
-    user_id: int = Query(..., description="Whose budget; becomes the JWT subject once auth lands"),
+    user_id: int = Depends(get_current_user),
 ):
     """Create one budget for a user. One per category."""
     async with pool.connection() as conn:
@@ -57,7 +57,7 @@ async def create_budget(
 @router.delete("/{budget_id}", status_code=204)
 async def delete_budget(
     budget_id: int,
-    user_id: int = Query(..., description="Whose budget; becomes the JWT subject once auth lands"),
+    user_id: int = Depends(get_current_user),
 ):
     """Delete one of the user's budgets."""
     async with pool.connection() as conn:
@@ -77,7 +77,7 @@ async def delete_budget(
 async def update_budget(
     budget_id: int,
     body: BudgetCreate,
-    user_id: int = Query(..., description="Whose budget; becomes the JWT subject once auth lands"),
+    user_id: int = Depends(get_current_user),
 ):
     """Replace one of the user's budgets."""
     async with pool.connection() as conn:

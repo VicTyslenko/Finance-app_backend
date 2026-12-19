@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends
 from psycopg.rows import dict_row
 
+from api.auth import get_current_user
 from api.database import pool
 from api.models import RecurringBill
 
@@ -8,7 +9,7 @@ router = APIRouter(prefix="/bills", tags=["bills"])
 
 
 @router.get("", response_model=list[RecurringBill])
-async def recurring_bills_list(user_id: int = Query(...)):
+async def recurring_bills_list(user_id: int = Depends(get_current_user)):
     """List a user's recurring bills, with whether each is paid this month."""
     async with pool.connection() as conn:
         async with conn.cursor(row_factory=dict_row) as cur:
