@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 from psycopg.rows import dict_row
 
+from api.auth import get_current_user
 from api.database import pool
 from api.models import Transaction
 
@@ -9,7 +10,7 @@ router = APIRouter(prefix="/transactions", tags=["transactions"])
 
 @router.get("", response_model=list[Transaction])
 async def list_transactions(
-    user_id: int = Query(..., description="Whose ledger; becomes the JWT subject once auth lands"),
+    user_id: int = Depends(get_current_user),
     limit: int | None = Query(None, ge=1, le=200, description="Omit for the full history"),
 ):
     """A user's transactions, newest first."""
